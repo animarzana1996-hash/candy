@@ -344,13 +344,15 @@
         <a class="btn btn-primary" href="index.html">Ver tienda</a>
         <button class="btn btn-primary" id="viewInventoryBtn" type="button">Ver inventario</button>
         <button class="btn btn-accent" id="printInventoryBtn" type="button">Imprimir inventario</button>
-        <button class="btn btn-primary" id="exportJsonBtn" type="button">Exportar JSON</button>
+        <button class="btn btn-primary" id="exportJsonBtn" type="button">Exportar respaldo</button>
+        <button class="btn btn-accent" id="publishCatalogBtn" type="button">Publicar catálogo (JSON)</button>
         <label class="btn btn-primary" style="cursor:pointer;">
           Importar JSON
           <input id="importJsonInput" type="file" accept="application/json" hidden />
         </label>
         <button class="btn btn-primary" id="clearInventoryBtn" type="button">Vaciar inventario</button>
       </div>
+      <p id="publishStatus" class="no-print" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.82rem;color:var(--muted);">Guardá tus cambios y generá el JSON para actualizar GitHub Pages.</p>
     </div>
   </header>
 
@@ -520,11 +522,21 @@
     let products = [];
     let toastTimer = null;
 
-    function readProducts() {
+    async function readProducts() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return Array.isArray(raw) ? raw : [];
-      } catch {
+        // Nunca reemplazar cambios locales del administrador, incluso un inventario vacío.
+        if (Array.isArray(raw)) return raw;
+      } catch {}
+      try {
+        const response = await fetch('./candy-inventario.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Formato de inventario inválido');
+        return data;
+      } catch (error) {
+        console.warn('No se encontró el inventario publicado:', error);
+        $('publishStatus').textContent = 'No se pudo cargar el inventario publicado. Importá tu respaldo antes de generar el catálogo.';
         return [];
       }
     }
@@ -532,7 +544,68 @@
     function saveProducts() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-      } catch {}
+      } catch (error) {
+        console.warn('No se pudo guardar el inventario local:', error);
+        return false;
+      }
+      $('publishStatus').textContent = 'Inventario guardado en este navegador. Para publicar cambios, generá el JSON y subilo a GitHub.';
+      return true;
+    }
+
+    function downloadJson(content, filename) {
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getPublicCatalog() {
+      const publicFields = ['id', 'sku', 'tag', 'name', 'category', 'price', 'stock', 'image', 'images', 'description', 'features', 'specs'];
+      return products.map(product => Object.fromEntries(
+        publicFields.filter(key => Object.hasOwn(product, key)).map(key => [key, product[key]])
+      ));
+    }
+
+    async function generatePublicCatalog() {
+      if ($('prodId').value) {
+        showToast('Guardá o cancelá la edición antes de publicar.');
+        return;
+      }
+      if (!products.length && !confirm('El inventario está vacío. ¿Generar un catálogo sin productos?')) return;
+      const content = JSON.stringify(getPublicCatalog(), null, 2);
+      const status = $('publishStatus');
+      const button = $('publishCatalogBtn');
+      const nextStep = 'JSON generado. Reemplazá candy-inventario.json en tu proyecto y ejecutá git add, git commit y git push.';
+      button.disabled = true;
+      try {
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: 'candy-inventario.json',
+              types: [{ description: 'Inventario JSON', accept: { 'application/json': ['.json'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            status.textContent = nextStep;
+            showToast('JSON guardado. Falta subirlo a GitHub.');
+            return;
+          } catch (error) {
+            if (error.name === 'AbortError') return;
+            console.warn('No se pudo guardar directamente:', error);
+          }
+        }
+        downloadJson(content, 'candy-inventario.json');
+        status.textContent = nextStep;
+        showToast('JSON descargado. Falta subirlo a GitHub.');
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function escapeHTML(val) {
@@ -743,9 +816,8 @@
       window.print();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      products = readProducts();
-      saveProducts();
+    document.addEventListener('DOMContentLoaded', async () => {
+      products = await readProducts();
       resetForm();
       renderKPIs();
       renderTable();
@@ -778,7 +850,7 @@
         renderKPIs();
         renderTable();
         resetForm();
-        showToast(`Guardado (${sku})`);
+        showToast(`Guardado (${sku}). Generá el JSON para publicar.`);
       });
 
       $('cancelEditBtn').addEventListener('click', resetForm);
@@ -801,14 +873,10 @@
       });
 
       $('exportJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'candy-inventario.json';
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadJson(JSON.stringify(products, null, 2), 'candy-inventario-respaldo.json');
       });
+
+      $('publishCatalogBtn').addEventListener('click', generatePublicCatalog);
 
       $('importJsonInput').addEventListener('change', async e => {
         const file = e.target.files?.[0];
@@ -841,3 +909,6 @@
   </script>
 </body>
 </html>
+
+
+
