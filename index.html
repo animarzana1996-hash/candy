@@ -1678,20 +1678,20 @@
     }
 
     async function loadInitialProducts() {
-      const stored = readStorage(STORAGE_KEY, null);
-      if (Array.isArray(stored) && stored.length) return stored;
-
+      // El catálogo publicado es la fuente principal para todos los visitantes.
+      // La copia pública se guarda aparte para no sobrescribir el inventario local del administrador.
+      const publicCacheKey = STORAGE_KEY + '_public_cache';
       try {
         const res = await fetch('./candy-inventario.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Error al leer JSON');
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
         const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          saveStorage(STORAGE_KEY, data);
-          return data;
-        }
-      } catch {}
-
-      return DEFAULT_PRODUCTS;
+        if (!Array.isArray(data)) throw new Error('El inventario debe ser un arreglo JSON');
+        saveStorage(publicCacheKey, data);
+        return data;
+      } catch (error) {
+        console.warn('No se pudo cargar candy-inventario.json:', error);
+        return readStorage(publicCacheKey, readStorage(STORAGE_KEY, DEFAULT_PRODUCTS));
+      }
     }
 
     function clearCartState(message = '') {
@@ -2307,9 +2307,9 @@
         }
       });
 
-      window.addEventListener('storage', e => {
+      window.addEventListener('storage', async e => {
         if (e.key === STORAGE_KEY) {
-          products = readStorage(STORAGE_KEY, DEFAULT_PRODUCTS);
+          products = await loadInitialProducts();
           renderProducts();
           renderCart();
           if (activeProduct) {
@@ -2323,3 +2323,6 @@
   </script>
 </body>
 </html>
+
+
+
