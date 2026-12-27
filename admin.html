@@ -345,7 +345,8 @@
         <button class="btn btn-primary" id="viewInventoryBtn" type="button">Ver inventario</button>
         <button class="btn btn-accent" id="printInventoryBtn" type="button">Imprimir inventario</button>
         <button class="btn btn-primary" id="exportJsonBtn" type="button">Exportar respaldo</button>
-        <button class="btn btn-accent" id="publishCatalogBtn" type="button">Publicar en GitHub</button>
+        <button class="btn btn-accent" id="copyCatalogBtn" type="button">Copiar JSON público</button>
+        <a class="btn btn-primary" href="https://github.com/animarzana1996-hash/candy/edit/main/candy-inventario.json" target="_blank" rel="noopener">Actualizar en GitHub</a>
         <button class="btn btn-primary" id="downloadCatalogBtn" type="button">Descargar JSON público</button>
         <label class="btn btn-primary" style="cursor:pointer;">
           Importar JSON
@@ -353,7 +354,7 @@
         </label>
         <button class="btn btn-primary" id="clearInventoryBtn" type="button">Vaciar inventario</button>
       </div>
-      <p id="publishStatus" class="no-print" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.82rem;color:var(--muted);">Guardá tus cambios y publicalos en GitHub.</p>
+      <p id="publishStatus" class="no-print" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.82rem;color:var(--muted);">Guardá los cambios, copiá o descargá el JSON y actualizá el catálogo en GitHub.</p>
     </div>
   </header>
 
@@ -435,7 +436,7 @@
           </label>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
             <button class="btn btn-accent" type="submit" style="flex:1;justify-content:center;">Guardar</button>
-            <button class="btn btn-accent" id="saveAndPublishBtn" type="submit" style="flex:1;justify-content:center;">Guardar y publicar</button>
+            <button class="btn btn-accent" id="saveAndDownloadBtn" type="submit" style="flex:1;justify-content:center;">Guardar y descargar JSON</button>
             <button class="btn btn-soft" id="cancelEditBtn" type="button">Limpiar</button>
           </div>
         </form>
@@ -516,28 +517,9 @@
     </div>
   </div>
 
-  <dialog id="githubPublishDialog" style="width:min(440px,90vw);border:1px solid #ebcedb;border-radius:18px;padding:22px;color:var(--text);box-shadow:0 14px 60px #0003;">
-    <form id="githubPublishForm" style="display:grid;gap:14px;">
-      <h2 style="margin:0;">Publicar catálogo</h2>
-      <p style="margin:0;">Se actualizará <strong>candy-inventario.json</strong> en la rama main del repositorio Candy.</p>
-      <label>Token de GitHub (privado)
-        <input id="githubToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" required placeholder="Token de acceso granular" style="width:100%;" />
-      </label>
-      <small>El token se utiliza solo para esta operación. No se guarda en el navegador, el HTML ni el JSON.</small>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-accent" type="submit">Confirmar publicación</button>
-        <button class="btn btn-soft" id="cancelGithubPublish" type="button">Cancelar</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
     const STORAGE_KEY = 'candy_sex_shop_products_v1';
     const DEFAULT_PRODUCTS = [];
-    const GITHUB_API = 'https://api.github.com/repos/animarzana1996-hash/candy/contents/candy-inventario.json';
-    const GITHUB_BRANCH = 'main';
-    let publishing = false;
-
     const $ = id => document.getElementById(id);
     let products = [];
     let toastTimer = null;
@@ -591,137 +573,34 @@
       ));
     }
 
-    async function generatePublicCatalog() {
+    function prepareCatalogJson() {
       if ($('prodId').value) {
-        showToast('Guardá o cancelá la edición antes de publicar.');
-        return;
+        showToast('Guardá o cancelá la edición antes de exportar.');
+        return null;
       }
-      if (!products.length && !confirm('El inventario está vacío. ¿Generar un catálogo sin productos?')) return;
-      const content = JSON.stringify(getPublicCatalog(), null, 2);
-      const status = $('publishStatus');
-      const button = $('publishCatalogBtn');
-      const nextStep = 'JSON generado. Reemplazá candy-inventario.json en tu proyecto y ejecutá git add, git commit y git push.';
-      button.disabled = true;
+      if (!products.length && !confirm('El inventario está vacío. ¿Generar un catálogo sin productos?')) return null;
+      return JSON.stringify(getPublicCatalog(), null, 2);
+    }
+
+    function generatePublicCatalog() {
+      const content = prepareCatalogJson();
+      if (content === null) return;
+      downloadJson(content, 'candy-inventario.json');
+      $('publishStatus').textContent = 'JSON descargado. Reemplazá el inventario en GitHub para actualizar la tienda de todos los clientes.';
+      showToast('JSON descargado.');
+    }
+
+    async function copyPublicCatalog() {
+      const content = prepareCatalogJson();
+      if (content === null) return;
       try {
-        if (typeof window.showSaveFilePicker === 'function') {
-          try {
-            const handle = await window.showSaveFilePicker({
-              suggestedName: 'candy-inventario.json',
-              types: [{ description: 'Inventario JSON', accept: { 'application/json': ['.json'] } }]
-            });
-            const writable = await handle.createWritable();
-            await writable.write(content);
-            await writable.close();
-            status.textContent = nextStep;
-            showToast('JSON guardado. Falta subirlo a GitHub.');
-            return;
-          } catch (error) {
-            if (error.name === 'AbortError') return;
-            console.warn('No se pudo guardar directamente:', error);
-          }
-        }
+        await navigator.clipboard.writeText(content);
+        $('publishStatus').textContent = 'JSON copiado. Abrí Actualizar en GitHub, reemplazá el contenido del archivo y confirmá con Commit changes.';
+        showToast('Inventario copiado.');
+      } catch {
         downloadJson(content, 'candy-inventario.json');
-        status.textContent = nextStep;
-        showToast('JSON descargado. Falta subirlo a GitHub.');
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    function encodeBase64Utf8(text) {
-      const bytes = new TextEncoder().encode(text);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i += 8192) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      }
-      return btoa(binary);
-    }
-
-    function githubError(status) {
-      const errors = {
-        401: 'Token inválido o vencido.',
-        403: 'Acceso denegado: revisá los permisos de escritura del repositorio.',
-        404: 'No se encontró el repositorio o el archivo, o el token no tiene acceso.',
-        409: 'El catálogo cambió durante la publicación. Revisá la versión en GitHub antes de reintentar.',
-        422: 'GitHub rechazó la actualización. Revisá la rama, los permisos y el contenido.'
-      };
-      return errors[status] || ('GitHub respondió con error HTTP ' + status + '.');
-    }
-
-    function requestPublish() {
-      if (publishing) return;
-      if ($('prodId').value) {
-        showToast('Guardá o cancelá la edición antes de publicar.');
-        return;
-      }
-      if (!products.length && !confirm('El catálogo quedará vacío. ¿Continuar?')) return;
-      $('githubToken').value = '';
-      $('githubPublishDialog').showModal();
-    }
-
-    async function publishToGithub(token) {
-      if (publishing) return;
-      publishing = true;
-      $('publishCatalogBtn').disabled = true;
-      $('saveAndPublishBtn').disabled = true;
-      const status = $('publishStatus');
-      const catalog = getPublicCatalog();
-      const snapshot = JSON.stringify(catalog, null, 2) + '\n';
-      try {
-        status.textContent = 'Consultando inventario en GitHub…';
-        const headers = {
-          'Accept': 'application/vnd.github+json',
-          'Authorization': 'Bearer ' + token,
-          'X-GitHub-Api-Version': '2022-11-28'
-        };
-        const current = await fetch(GITHUB_API + '?ref=' + GITHUB_BRANCH, {
-          headers, cache: 'no-store', redirect: 'error'
-        });
-        if (!current.ok) throw new Error(githubError(current.status));
-        const metadata = await current.json();
-        if (metadata.type !== 'file' || !metadata.sha) throw new Error('No se pudo identificar la versión del inventario.');
-        let oldCatalog;
-        try {
-          const bytes = Uint8Array.from(atob(metadata.content.replace(/\s/g, '')), c => c.charCodeAt(0));
-          oldCatalog = JSON.parse(new TextDecoder().decode(bytes));
-        } catch {}
-        if (Array.isArray(oldCatalog) && JSON.stringify(oldCatalog) === JSON.stringify(catalog)) {
-          status.textContent = 'El catálogo de GitHub ya contiene estos datos. No hay cambios para publicar.';
-          return;
-        }
-        const oldCount = Array.isArray(oldCatalog) ? oldCatalog.length : 'cantidad desconocida';
-        if (!confirm('Se reemplazará el catálogo completo de GitHub (' + oldCount + ' productos) por los ' + catalog.length + ' productos de este navegador. ¿Publicar estos cambios?')) {
-          status.textContent = 'Publicación cancelada. Los cambios siguen guardados localmente.';
-          return;
-        }
-        status.textContent = 'Actualizando catálogo en GitHub…';
-        const result = await fetch(GITHUB_API, {
-          method: 'PUT',
-          headers: { ...headers, 'Content-Type': 'application/json' },
-          redirect: 'error',
-          body: JSON.stringify({
-            message: 'Actualizar catálogo Candy desde administración',
-            content: encodeBase64Utf8(snapshot),
-            sha: metadata.sha,
-            branch: GITHUB_BRANCH
-          })
-        });
-        if (!result.ok) throw new Error(githubError(result.status));
-        const receipt = await result.json();
-        const commit = receipt.commit?.sha?.slice(0, 7) || '';
-        const changedDuringPublish = JSON.stringify(getPublicCatalog(), null, 2) + '\n' !== snapshot;
-        status.textContent = changedDuringPublish
-          ? 'Versión enviada a GitHub. Hay cambios locales posteriores pendientes de publicar.'
-          : 'Catálogo actualizado en GitHub' + (commit ? ' (' + commit + ')' : '') + '. Esperá el despliegue de GitHub Pages y recargá la tienda.';
-        showToast('Catálogo enviado a GitHub.');
-      } catch (error) {
-        status.textContent = 'No se pudo confirmar la publicación: ' + (error instanceof TypeError ? 'error de conexión. Verificá el repositorio antes de reintentar.' : error.message);
-        showToast('Publicación no confirmada. Tus cambios locales se conservan.');
-      } finally {
-        token = '';
-        publishing = false;
-        $('publishCatalogBtn').disabled = false;
-        $('saveAndPublishBtn').disabled = false;
+        $('publishStatus').textContent = 'No se pudo copiar; se descargó el archivo JSON. Subilo a GitHub para publicar.';
+        showToast('JSON descargado.');
       }
     }
 
@@ -968,7 +847,7 @@
         renderTable();
         resetForm();
         showToast(`Guardado (${sku}). Pendiente de publicar.`);
-        if (e.submitter?.id === 'saveAndPublishBtn') requestPublish();
+        if (e.submitter?.id === 'saveAndDownloadBtn') generatePublicCatalog();
       });
 
       $('cancelEditBtn').addEventListener('click', resetForm);
@@ -994,17 +873,8 @@
         downloadJson(JSON.stringify(products, null, 2), 'candy-inventario-respaldo.json');
       });
 
-      $('publishCatalogBtn').addEventListener('click', requestPublish);
+      $('copyCatalogBtn').addEventListener('click', copyPublicCatalog);
       $('downloadCatalogBtn').addEventListener('click', generatePublicCatalog);
-      $('cancelGithubPublish').addEventListener('click', () => $('githubPublishDialog').close());
-      $('githubPublishDialog').addEventListener('close', () => { $('githubToken').value = ''; });
-      $('githubPublishForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const token = $('githubToken').value.trim();
-        $('githubToken').value = '';
-        $('githubPublishDialog').close();
-        if (token) void publishToGithub(token);
-      });
       $('inventoryTbody').addEventListener('click', e => {
         const button = e.target.closest('button[data-action][data-id]');
         if (!button) return;
