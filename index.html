@@ -1289,10 +1289,10 @@
         <div class="container">
           <div class="hero-frame" id="heroCarousel">
             <div class="hero-slide active" data-slide="0">
-              <img src="imagen/portada1.jpeg" alt="Tu verano más intenso — Candy Sex Shop Mendoza" />
+              <img src="imagen/portada2.jpeg" alt="Tu verano más intenso — Candy Sex Shop Mendoza" />
             </div>
             <div class="hero-slide" data-slide="1">
-              <img src="imagen/portada2.jpeg" alt="Regalos originales y bienestar íntimo — Candy Sex Shop" />
+              <img src="imagen/portada1.jpeg" alt="Regalos originales y bienestar íntimo — Candy Sex Shop" />
             </div>
             <button class="hero-arrow prev" id="prevSlide" type="button" aria-label="Anterior">‹</button>
             <button class="hero-arrow next" id="nextSlide" type="button" aria-label="Siguiente">›</button>
@@ -1675,6 +1675,23 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch {}
+    }
+
+    async function loadInitialProducts() {
+      const stored = readStorage(STORAGE_KEY, null);
+      if (Array.isArray(stored) && stored.length) return stored;
+
+      try {
+        const res = await fetch('./candy-inventario.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Error al leer JSON');
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          saveStorage(STORAGE_KEY, data);
+          return data;
+        }
+      } catch {}
+
+      return DEFAULT_PRODUCTS;
     }
 
     function clearCartState(message = '') {
@@ -2197,8 +2214,13 @@
       renderProducts();
       renderCart();
 
-      const hashMatch = location.hash.match(/^#producto=(.+)$/);
-      if (hashMatch) openProductPage(decodeURIComponent(hashMatch[1]));
+      loadInitialProducts().then(loaded => {
+        products = loaded;
+        renderProducts();
+        renderCart();
+        const hashMatch = location.hash.match(/^#producto=(.+)$/);
+        if (hashMatch) openProductPage(decodeURIComponent(hashMatch[1]));
+      });
 
       $('backToStoreBtn')?.addEventListener('click', showStoreHome);
 

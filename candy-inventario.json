@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prod-1",
+    "sku": "CS-LUX-01",
+    "name": "ST Lux.rry Reda Luxury",
+    "category": "Vibradores",
+    "price": 68000,
+    "cost": 36000,
+    "stock": 12,
+    "image": "01.jpg",
+    "description": "Diseno ergonomico de silicona suave con estuche de presentacion ST Lux.rry Reda Luxury.",
+    "specs": [
+      "Linea: ST Lux.rry Reda Luxury",
+      "Material: Silicona suave de tacto sedoso",
+      "Formato ergonomico de estimulacion focalizada",
+      "Incluye caja rigida de presentacion"
+    ]
+  }
+]
