@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Inventario — CANDY SEX SHOP</title>
+  <link rel="icon" type="image/png" href="imagen/logo.png" />
+  <link rel="shortcut icon" href="imagen/logo.png" />
+  <link rel="apple-touch-icon" href="imagen/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --magenta: #e6007e;
+      --magenta-dark: #b50062;
+      --berry: #8a0c52;
+      --rose-bg: #fdf2f8;
+      --ink: #1a1418;
+      --muted: #6b5d66;
+      --line: #ebd6e2;
+      --white: #ffffff;
+      --shadow: 0 10px 28px rgba(138, 12, 82, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--rose-bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--berry), var(--magenta));
+      color: var(--white);
+      padding: 16px 0;
+      box-shadow: var(--shadow);
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-row img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--white);
+      padding: 3px;
+      object-fit: contain;
+    }
+    .topbar h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      line-height: 1.1;
+    }
+    .topbar p {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--white); color: var(--berry); }
+    .btn-accent { background: var(--magenta); color: var(--white); }
+    .btn-accent:hover { background: var(--magenta-dark); }
+    .btn-soft { background: var(--rose-bg); color: var(--berry); border: 1px solid var(--line); }
+    .btn-danger { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi strong { display: block; font-size: 1.35rem; color: var(--berry); margin-top: 2px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 370px) 1fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--berry);
+      margin-bottom: 12px;
+    }
+    .form-grid { display: grid; gap: 10px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.78rem; font-weight: 700; color: var(--muted); display: grid; gap: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+    input[readonly] {
+      background: var(--rose-bg);
+      color: var(--berry);
+      font-weight: 800;
+      cursor: not-allowed;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(230, 0, 126, 0.22);
+      border-color: var(--magenta);
+    }
+
+    .img-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      background: var(--rose-bg);
+    }
+    .img-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--white);
+      flex-shrink: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .toolbar-filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .toolbar-filters input { max-width: 260px; }
+    .toolbar-filters select { max-width: 180px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--rose-bg);
+      color: var(--berry);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: 0; }
+
+    .prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .thumb-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--rose-bg);
+      flex-shrink: 0;
+    }
+
+    .pill-stock {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .pill-stock.low { background: #fffbeb; color: #b45309; }
+    .pill-stock.out { background: #fff1f2; color: #be123c; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .print-header { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(26, 20, 24, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--white);
+      border-radius: 18px;
+      width: min(980px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: grid;
+      gap: 14px;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+    .modal-top h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--berry);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--berry);
+      color: var(--white);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 90;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; color: #000; }
+      .topbar, .layout > .card:first-child, .toolbar, .no-print, .toast, .modal-backdrop { display: none !important; }
+      .container, .layout, .card {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+      }
+      .kpis {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 10px 0 14px;
+      }
+      .kpi { border: 1px solid #ccc; padding: 8px 10px; }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .print-header h1 { font-size: 1.3rem; }
+      .print-header span { font-size: 0.82rem; }
+      th { background: #f2f2f2 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      th:last-child, td:last-child { display: none; }
+      .pill-stock { border: 1px solid #888; background: none !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-row">
+        <img src="imagen/logo.png" alt="Candy Sex Shop" onerror="this.style.display='none'" />
+        <div>
+          <h1>Panel Admin e Inventario</h1>
+          
+        </div>
+      </div>
+      <div class="actions-row">
+        <a class="btn btn-primary" href="index.html">Ver tienda</a>
+        <button class="btn btn-primary" id="viewInventoryBtn" type="button">Ver inventario</button>
+        <button class="btn btn-accent" id="printInventoryBtn" type="button">Imprimir inventario</button>
+        <button class="btn btn-primary" id="exportJsonBtn" type="button">Exportar JSON</button>
+        <label class="btn btn-primary" style="cursor:pointer;">
+          Importar JSON
+          <input id="importJsonInput" type="file" accept="application/json" hidden />
+        </label>
+        <button class="btn btn-primary" id="clearInventoryBtn" type="button">Vaciar inventario</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis" aria-label="Resumen de inventario">
+      <div class="kpi">
+        <span>Productos (SKUs)</span>
+        <strong id="kpiSkus">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Unidades totales</span>
+        <strong id="kpiUnits">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Sin stock / Bajo (&le; 3)</span>
+        <strong id="kpiAlerts">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Valorización estimada</span>
+        <strong id="kpiValue">$0</strong>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <h2 id="formTitle">Nuevo producto</h2>
+        <form class="form-grid" id="productForm">
+          <input type="hidden" id="prodId" />
+          <div class="form-row-2">
+            <label>
+              Código (automático)
+              <input id="prodSku" readonly tabindex="-1" />
+            </label>
+            <label>
+              Etiqueta
+              <input id="prodTag" placeholder="Destacado / Promo" />
+            </label>
+          </div>
+          <label>
+            Nombre
+            <input id="prodName" placeholder="Nombre del producto" required />
+          </label>
+          <label>
+            Categoría
+            <select id="prodCategory">
+              <option value="Vibradores">Vibradores</option>
+              <option value="Lencería">Lencería</option>
+              <option value="Cosmética">Cosmética</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Combos">Combos</option>
+              <option value="Anales">Anales</option>
+            </select>
+          </label>
+          <div class="form-row-2">
+            <label>
+              Precio (ARS)
+              <input id="prodPrice" type="number" min="0" step="100" required />
+            </label>
+            <label>
+              Stock
+              <input id="prodStock" type="number" min="0" step="1" required />
+            </label>
+          </div>
+          <label>
+            Ruta de imagen
+            <input id="prodImage" placeholder="imagen/01.jpg" required />
+          </label>
+          <div class="img-preview-row">
+            <img id="prodImagePreview" class="img-preview" src="imagen/logo.png" alt="Vista previa" onerror="this.src='imagen/logo.png'" />
+            <span style="font-size:0.78rem;color:var(--muted);">Vista previa de la imagen del producto.</span>
+          </div>
+          <label>
+            Descripción
+            <textarea id="prodDesc" rows="2" placeholder="Descripción corta"></textarea>
+          </label>
+          <label>
+            Características (una por línea)
+            <textarea id="prodFeatures" rows="3" placeholder="Silicona grado médico&#10;Recargable USB"></textarea>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn btn-accent" type="submit" style="flex:1;justify-content:center;">Guardar</button>
+            <button class="btn btn-soft" id="cancelEditBtn" type="button">Limpiar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="print-header">
+          <h1>Inventario — Candy Sex Shop</h1>
+          <span id="printDate"></span>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input id="filterSearch" type="search" placeholder="Buscar por nombre, SKU o categoría..." />
+            <select id="filterCategory">
+              <option value="Todos">Todas las categorías</option>
+              <option value="Vibradores">Vibradores</option>
+              <option value="Lencería">Lencería</option>
+              <option value="Cosmética">Cosmética</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Combos">Combos</option>
+              <option value="Anales">Anales</option>
+            </select>
+            <select id="filterStock">
+              <option value="all">Todo el stock</option>
+              <option value="low">Bajo (&le; 3)</option>
+              <option value="out">Sin stock (0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU / Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Subtotal</th>
+                <th class="no-print">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="inventoryModal" role="dialog" aria-modal="true" aria-labelledby="invModalTitle" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <h2 id="invModalTitle">Vista de inventario</h2>
+          <p id="invModalMeta" style="font-size:0.82rem;color:var(--muted);"></p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-accent" id="modalPrintBtn" type="button">Imprimir inventario</button>
+          <button class="btn btn-soft" id="closeInvModalBtn" type="button">Cerrar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="invModalTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'candy_sex_shop_products_v1';
+    const DEFAULT_PRODUCTS = [];
+
+    const $ = id => document.getElementById(id);
+    let products = [];
+    let toastTimer = null;
+
+    function readProducts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveProducts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      } catch {}
+    }
+
+    function escapeHTML(val) {
+      return String(val ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatPrice(amount) {
+      return new Intl.NumberFormat('es-AR', {
+        style: 'currency', currency: 'ARS', maximumFractionDigits: 0
+      }).format(Number(amount) || 0);
+    }
+
+    function showToast(msg) {
+      let el = document.querySelector('.toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'toast';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.remove(), 2200);
+    }
+
+    function getNextSku() {
+      let maxNum = 0;
+      for (const p of products) {
+        const match = String(p.sku || '').match(/(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      }
+      return `CS-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function syncPreview() {
+      const val = $('prodImage').value.trim();
+      $('prodImagePreview').src = val || 'imagen/logo.png';
+    }
+
+    function renderKPIs() {
+      const skus = products.length;
+      const units = products.reduce((acc, p) => acc + Math.max(0, Number(p.stock) || 0), 0);
+      const alerts = products.filter(p => (Number(p.stock) || 0) <= 3).length;
+      const value = products.reduce((acc, p) => acc + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
+
+      $('kpiSkus').textContent = String(skus);
+      $('kpiUnits').textContent = String(units);
+      $('kpiAlerts').textContent = String(alerts);
+      $('kpiValue').textContent = formatPrice(value);
+    }
+
+    function getFiltered() {
+      const q = $('filterSearch').value.trim().toLowerCase();
+      const cat = $('filterCategory').value;
+      const stockMode = $('filterStock').value;
+
+      return products.filter(p => {
+        const stock = Number(p.stock) || 0;
+        const matchCat = cat === 'Todos' || p.category === cat;
+        const matchStock =
+          stockMode === 'all' ||
+          (stockMode === 'low' && stock <= 3) ||
+          (stockMode === 'out' && stock === 0);
+        const matchQ = !q ||
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.sku || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q);
+        return matchCat && matchStock && matchQ;
+      });
+    }
+
+    function renderTable() {
+      const list = getFiltered();
+      const tbody = $('inventoryTbody');
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">El inventario está vacío. Cargá un producto desde el formulario.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const stock = Number(p.stock) || 0;
+        const price = Number(p.price) || 0;
+        const subtotal = stock * price;
+        const stockClass = stock === 0 ? 'out' : stock <= 3 ? 'low' : '';
+        const stockText = stock === 0 ? 'Sin stock (0)' : `${stock} u.`;
+        const imgSrc = escapeHTML(p.image || 'imagen/logo.png');
+
+        return `
+          <tr>
+            <td>
+              <div class="prod-cell">
+                <img class="thumb-img" src="${imgSrc}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.src='imagen/logo.png'" />
+                <div>
+                  <strong>${escapeHTML(p.name)}</strong><br>
+                  <span style="color:var(--muted);font-size:0.78rem;">${escapeHTML(p.sku || p.id)}</span>
+                </div>
+              </div>
+            </td>
+            <td>${escapeHTML(p.category)}</td>
+            <td>${formatPrice(price)}</td>
+            <td><span class="pill-stock ${stockClass}">${stockText}</span></td>
+            <td>${formatPrice(subtotal)}</td>
+            <td class="no-print">
+              <div class="row-actions">
+                <button class="btn btn-soft" type="button" onclick="adjustStock('${escapeHTML(p.id)}', -1)">-1</button>
+                <button class="btn btn-soft" type="button" onclick="adjustStock('${escapeHTML(p.id)}', 1)">+1</button>
+                <button class="btn btn-soft" type="button" onclick="editProduct('${escapeHTML(p.id)}')">Editar</button>
+                <button class="btn btn-danger" type="button" onclick="deleteProduct('${escapeHTML(p.id)}')">Borrar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetForm() {
+      $('productForm').reset();
+      $('prodId').value = '';
+      $('prodSku').value = getNextSku();
+      $('formTitle').textContent = 'Nuevo producto';
+      syncPreview();
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      $('formTitle').textContent = 'Editar producto';
+      $('prodId').value = p.id;
+      $('prodSku').value = p.sku || getNextSku();
+      $('prodTag').value = p.tag || '';
+      $('prodName').value = p.name || '';
+      $('prodCategory').value = p.category || 'Vibradores';
+      $('prodPrice').value = p.price ?? 0;
+      $('prodStock').value = p.stock ?? 0;
+      $('prodImage').value = p.image || '';
+      $('prodDesc').value = p.description || '';
+      $('prodFeatures').value = (p.features || []).join('\n');
+      syncPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function adjustStock(id, delta) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, (Number(p.stock) || 0) + delta);
+      saveProducts();
+      renderKPIs();
+      renderTable();
+      showToast(`Stock de ${p.name}: ${p.stock}`);
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(item => item.id !== id);
+      saveProducts();
+      renderKPIs();
+      renderTable();
+      if (!$('prodId').value) $('prodSku').value = getNextSku();
+      showToast('Producto eliminado');
+    }
+
+    function openInventoryModal() {
+      const list = getFiltered();
+      const totalUnits = list.reduce((acc, p) => acc + Math.max(0, Number(p.stock) || 0), 0);
+      const totalVal = list.reduce((acc, p) => acc + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
+
+      $('invModalMeta').textContent = `${list.length} SKUs · ${totalUnits} unidades · Valor: ${formatPrice(totalVal)} · ${new Date().toLocaleString('es-AR')}`;
+      $('invModalTbody').innerHTML = list.length
+        ? list.map(p => {
+            const stock = Number(p.stock) || 0;
+            const price = Number(p.price) || 0;
+            const imgSrc = escapeHTML(p.image || 'imagen/logo.png');
+            return `
+              <tr>
+                <td><strong>${escapeHTML(p.sku || p.id)}</strong></td>
+                <td>
+                  <div class="prod-cell">
+                    <img class="thumb-img" src="${imgSrc}" alt="${escapeHTML(p.name)}" onerror="this.src='imagen/logo.png'" />
+                    <span>${escapeHTML(p.name)}</span>
+                  </div>
+                </td>
+                <td>${escapeHTML(p.category)}</td>
+                <td>${formatPrice(price)}</td>
+                <td>${stock} u.</td>
+                <td>${formatPrice(stock * price)}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" style="color:var(--muted);">Sin registros.</td></tr>';
+
+      const modal = $('inventoryModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeInventoryModal() {
+      const modal = $('inventoryModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function triggerPrint() {
+      $('printDate').textContent = 'Emitido: ' + new Date().toLocaleString('es-AR');
+      window.print();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      products = readProducts();
+      saveProducts();
+      resetForm();
+      renderKPIs();
+      renderTable();
+
+      $('prodImage').addEventListener('input', syncPreview);
+
+      $('productForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const isEdit = Boolean($('prodId').value);
+        const id = $('prodId').value || `prod-${Date.now()}`;
+        const sku = isEdit ? ($('prodSku').value.trim() || getNextSku()) : getNextSku();
+        const features = $('prodFeatures').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const item = {
+          id,
+          sku,
+          tag: $('prodTag').value.trim(),
+          name: $('prodName').value.trim(),
+          category: $('prodCategory').value,
+          price: Math.max(0, Number($('prodPrice').value) || 0),
+          stock: Math.max(0, parseInt($('prodStock').value, 10) || 0),
+          image: $('prodImage').value.trim() || 'imagen/logo.png',
+          description: $('prodDesc').value.trim(),
+          features
+        };
+        const idx = products.findIndex(p => p.id === id);
+        if (idx >= 0) products[idx] = item;
+        else products.unshift(item);
+
+        saveProducts();
+        renderKPIs();
+        renderTable();
+        resetForm();
+        showToast(`Guardado (${sku})`);
+      });
+
+      $('cancelEditBtn').addEventListener('click', resetForm);
+      $('filterSearch').addEventListener('input', renderTable);
+      $('filterCategory').addEventListener('change', renderTable);
+      $('filterStock').addEventListener('change', renderTable);
+
+      $('viewInventoryBtn').addEventListener('click', openInventoryModal);
+      $('closeInvModalBtn').addEventListener('click', closeInventoryModal);
+      $('inventoryModal').addEventListener('click', e => {
+        if (e.target === $('inventoryModal')) closeInventoryModal();
+      });
+      $('printInventoryBtn').addEventListener('click', triggerPrint);
+      $('modalPrintBtn').addEventListener('click', triggerPrint);
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && $('inventoryModal').classList.contains('open')) {
+          closeInventoryModal();
+        }
+      });
+
+      $('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'candy-inventario.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $('importJsonInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!Array.isArray(data)) throw new Error('Formato inválido');
+          products = data;
+          saveProducts();
+          renderKPIs();
+          renderTable();
+          if (!$('prodId').value) $('prodSku').value = getNextSku();
+          showToast('Inventario importado');
+        } catch {
+          showToast('JSON inválido');
+        }
+        e.target.value = '';
+      });
+
+      $('clearInventoryBtn').addEventListener('click', () => {
+        if (!confirm('¿Vaciar todo el inventario? Esta acción borra los productos guardados en este navegador.')) return;
+        products = [...DEFAULT_PRODUCTS];
+        saveProducts();
+        renderKPIs();
+        renderTable();
+        resetForm();
+        showToast('Inventario vaciado');
+      });
+    });
+  </script>
+</body>
+</html>
