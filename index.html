@@ -10,24 +10,24 @@
   <meta name="theme-color" content="#960056" />
   <meta name="description" content="Candy Sex Shop Mendoza: tienda online de bienestar íntimo, vibradores, lencería, cosmética, accesorios y combos. Envíos 100% discretos a todo el país y compras por WhatsApp." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://TU-DOMINIO.com/" />
+  <link rel="canonical" href="https://animarzana1996-hash.github.io/candy/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:site_name" content="Candy Sex Shop" />
   <meta property="og:title" content="CANDY SEX SHOP — Tienda Online en Mendoza" />
   <meta property="og:description" content="Bienestar íntimo, calidad y envíos 100% discretos a todo el país. Consultas y pedidos directos por WhatsApp." />
-  <meta property="og:image" content="https://TU-DOMINIO.com/imagen/portada2.jpeg" />
+  <meta property="og:image" content="https://animarzana1996-hash.github.io/candy/imagen/portada2.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CANDY SEX SHOP — Tienda Online en Mendoza" />
   <meta name="twitter:description" content="Envíos 100% discretos a todo el país. Consultas y pedidos directos por WhatsApp." />
-  <meta name="twitter:image" content="https://TU-DOMINIO.com/imagen/portada2.jpeg" />
+  <meta name="twitter:image" content="https://animarzana1996-hash.github.io/candy/imagen/portada2.jpeg" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Store",
     "name": "Candy Sex Shop",
-    "url": "https://TU-DOMINIO.com/",
-    "image": "https://TU-DOMINIO.com/imagen/logo.png",
+    "url": "https://animarzana1996-hash.github.io/candy/",
+    "image": "https://animarzana1996-hash.github.io/candy/imagen/logo.png",
     "telephone": "+54 9 261 259 6052",
     "address": {
       "@type": "PostalAddress",
@@ -1024,6 +1024,18 @@
       font-size: 0.8rem;
       color: #f9dce9;
     }
+    .footer-admin-link {
+      color: #f9dce9;
+      font-size: 0.72rem;
+      opacity: 0.45;
+      text-decoration: none;
+      transition: opacity 0.18s;
+    }
+    .footer-admin-link:hover,
+    .footer-admin-link:focus-visible {
+      opacity: 0.95;
+      text-decoration: underline;
+    }
     @media (max-width: 1050px) {
       .footer-layout {
         grid-template-columns: repeat(3, minmax(180px, 1fr));
@@ -1527,7 +1539,10 @@
 
       <div class="footer-bottom">
         <span>© 2026 Candy Sex Shop · Mendoza, Argentina</span>
-        <span>Compras coordinadas por WhatsApp</span>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <span>Compras coordinadas por WhatsApp</span>
+          <a class="footer-admin-link" href="admin.html">Admin</a>
+        </div>
       </div>
     </div>
   </footer>
@@ -2275,7 +2290,11 @@
           products = readStorage(STORAGE_KEY, DEFAULT_PRODUCTS);
           renderProducts();
           renderCart();
-          if (activeProduct) openProductPage(activeProduct.id);
+          if (activeProduct) {
+            const updated = products.find(p => p.id === activeProduct.id);
+            if (updated) openProductPage(updated.id);
+            else showStoreHome();
+          }
         }
       });
     });
